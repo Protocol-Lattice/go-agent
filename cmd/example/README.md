@@ -116,6 +116,31 @@ go run cmd/example/checkpoint/main.go
 
 ---
 
+### 5. Generated Code in a Floo Sandbox
+**File:** `cmd/example/floo_sandbox/main.go`
+
+Demonstrates executing agent-generated code in an isolated [Floo](https://getfloo.com) sandbox instead of on the host running the agent. Floo runs isolated code-execution sandboxes through its API: a sandbox's files live in a workspace, and a micro-VM attaches only while a command runs.
+
+**Key Concepts:**
+- Agent registered as a UTCP tool (`local.coder`) whose reply is the code to run
+- Sandbox created via `POST /v1/orgs/sandboxes` with `block_network: true`, so generated code gets no network by default
+- Code written with `PUT .../files/content`, run with `POST .../exec`, sandbox terminated when done
+- Authentication via `FLOO_API_KEY` (plus optional `FLOO_ORG_ID` when the key can act in more than one org)
+
+**Run:**
+```bash
+export FLOO_API_KEY=<your Floo API key>
+go run cmd/example/floo_sandbox/main.go
+```
+
+**What it shows:**
+1. Creating and registering a coder agent as a UTCP tool, as in the CodeMode example
+2. Calling it through the UTCP client to get generated Python code
+3. Running that code in a Floo sandbox and printing its exit code and output
+4. Terminating the sandbox, so nothing generated persists on the host
+
+---
+
 ## CodeMode Pattern Explained
 
 CodeMode is a powerful feature that allows agents to orchestrate tools through generated Go code.
